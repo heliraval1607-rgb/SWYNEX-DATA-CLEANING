@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWYNEX | Sales Performance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172b4d;font-family:Arial,sans-serif}
+header{background:#123b70;color:white;padding:25px 5%;}header h1{margin:0;font-size:26px}header p{margin:7px 0 0;color:#d7e7ff}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.filters,.cards,.charts{display:grid;gap:16px}
+.filters{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));background:white;padding:18px;border-radius:12px;margin-bottom:18px}
+label{font-size:12px;font-weight:bold;color:#53657d}select{width:100%;padding:10px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+.cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.card,.chart{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 10px #17365d0d}
+.card span{font-size:12px;color:#64748b}.card strong{display:block;font-size:27px;margin-top:8px;color:#1457a6}
+.charts{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.chart h3{font-size:15px;margin:0 0 15px}.chart canvas{width:100%!important;height:270px!important}
+.note{font-size:12px;color:#64748b;margin:18px 2px}
+</style></head><body>
+<header><h1>SWYNEX | Sales Performance Dashboard</h1><p>Interactive Retail Sales Analysis · Task 3</p></header>
+<main>
+<section class="filters">
+<div><label>FILTER BY CITY</label><select id="city"><option value="All">All Cities</option></select></div>
+<div><label>FILTER BY PRODUCT</label><select id="product"><option value="All">All Products</option></select></div>
+<div><label>FILTER BY ORDER DATE</label><select id="date"><option value="All">All Dates</option></select></div>
+</section>
+<section class="cards">
+<div class="card"><span>TOTAL SALES</span><strong id="sales">₹0</strong></div>
+<div class="card"><span>TOTAL ORDERS</span><strong id="orders">0</strong></div>
+<div class="card"><span>UNITS SOLD</span><strong id="units">0</strong></div>
+<div class="card"><span>AVERAGE ORDER VALUE</span><strong id="aov">₹0</strong></div>
+</section>
+<section class="charts">
+<div class="chart"><h3>Sales by Product</h3><canvas id="productChart"></canvas></div>
+<div class="chart"><h3>Sales by City</h3><canvas id="cityChart"></canvas></div>
+<div class="chart"><h3>Daily Sales Trend</h3><canvas id="trendChart"></canvas></div>
+<div class="chart"><h3>Units Sold by Product</h3><canvas id="unitsChart"></canvas></div>
+</section>
+<p class="note">Dataset note: This dashboard uses the same synthetic practice dataset used in Tasks 1 and 2. Confirm that SWYNEX accepts sample data before final submission.</p>
+</main>
+<script>
+const DATA = [{"Order_ID": 1001, "Order_Date": "2026-01-05", "Customer_Name": "Asha Patel", "Product": "Laptop", "City": "Ahmedabad", "Sales_Amount": 55000, "Quantity": 1}, {"Order_ID": 1002, "Order_Date": "2026-01-06", "Customer_Name": "Rahul Shah", "Product": "Mouse", "City": "Ahmedabad", "Sales_Amount": 850, "Quantity": 2}, {"Order_ID": 1003, "Order_Date": "2026-01-07", "Customer_Name": "Unknown", "Product": "Keyboard", "City": "Surat", "Sales_Amount": 1200, "Quantity": 1}, {"Order_ID": 1004, "Order_Date": "2026-01-08", "Customer_Name": "Neha Desai", "Product": "Monitor", "City": "Vadodara", "Sales_Amount": 12500, "Quantity": 1}, {"Order_ID": 1005, "Order_Date": "2026-01-09", "Customer_Name": "Karan Mehta", "Product": "Laptop", "City": "Rajkot", "Sales_Amount": 55000, "Quantity": 1}, {"Order_ID": 1006, "Order_Date": "2026-01-10", "Customer_Name": "Mira Joshi", "Product": "Mouse", "City": "Surat", "Sales_Amount": 7000, "Quantity": 3}, {"Order_ID": 1007, "Order_Date": "2026-01-11", "Customer_Name": "Dev Shah", "Product": "Keyboard", "City": "Ahmedabad", "Sales_Amount": 1500, "Quantity": 2}, {"Order_ID": 1008, "Order_Date": "2026-01-12", "Customer_Name": "Riya Patel", "Product": "Monitor", "City": "Vadodara", "Sales_Amount": 12500, "Quantity": 1}, {"Order_ID": 1009, "Order_Date": "2026-01-13", "Customer_Name": "Aarav Shah", "Product": "Laptop", "City": "Surat", "Sales_Amount": 58000, "Quantity": 1}, {"Order_ID": 1010, "Order_Date": "2026-01-14", "Customer_Name": "Isha Mehta", "Product": "Mouse", "City": "Rajkot", "Sales_Amount": 900, "Quantity": 2}, {"Order_ID": 1011, "Order_Date": "2026-01-15", "Customer_Name": "Kabir Desai", "Product": "Keyboard", "City": "Ahmedabad", "Sales_Amount": 1100, "Quantity": 1}, {"Order_ID": 1012, "Order_Date": "2026-01-16", "Customer_Name": "Sana Khan", "Product": "Monitor", "City": "Surat", "Sales_Amount": 13000, "Quantity": 1}, {"Order_ID": 1013, "Order_Date": "2026-01-17", "Customer_Name": "Om Patel", "Product": "Laptop", "City": "Vadodara", "Sales_Amount": 56000, "Quantity": 1}, {"Order_ID": 1014, "Order_Date": "2026-01-18", "Customer_Name": "Tara Shah", "Product": "Mouse", "City": "Rajkot", "Sales_Amount": 800, "Quantity": 2}, {"Order_ID": 1015, "Order_Date": "2026-01-19", "Customer_Name": "Nikhil Joshi", "Product": "Keyboard", "City": "Surat", "Sales_Amount": 1250, "Quantity": 1}, {"Order_ID": 1016, "Order_Date": "2026-01-20", "Customer_Name": "Pooja Desai", "Product": "Monitor", "City": "Ahmedabad", "Sales_Amount": 12800, "Quantity": 1}, {"Order_ID": 1017, "Order_Date": "2026-01-21", "Customer_Name": "Arjun Mehta", "Product": "Laptop", "City": "Rajkot", "Sales_Amount": 57000, "Quantity": 1}, {"Order_ID": 1018, "Order_Date": "2026-01-22", "Customer_Name": "Diya Patel", "Product": "Mouse", "City": "Vadodara", "Sales_Amount": 950, "Quantity": 2}, {"Order_ID": 1019, "Order_Date": "2026-01-23", "Customer_Name": "Rehan Khan", "Product": "Keyboard", "City": "Surat", "Sales_Amount": 1300, "Quantity": 1}];
+const money = n => "₹"+Math.round(n).toLocaleString("en-IN");
+const unique = k => [...new Set(DATA.map(x=>String(x[k])))].sort();
+for(const [id,key] of [["city","City"],["product","Product"],["date","Order_Date"]]){
+ const el=document.getElementById(id); unique(key).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});
+}
+let charts={};
+function group(rows,key,field){const m={};rows.forEach(r=>m[r[key]]=(m[r[key]]||0)+Number(r[field]||0));return Object.entries(m).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));}
+function draw(id,type,labels,values){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[{label:"Value",data:values,backgroundColor:"#4d91dc",borderColor:"#1457a6",borderWidth:2,tension:.3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
+function update(){
+ const c=document.getElementById("city").value,p=document.getElementById("product").value,d=document.getElementById("date").value;
+ const rows=DATA.filter(r=>(c==="All"||r.City===c)&&(p==="All"||r.Product===p)&&(d==="All"||r.Order_Date===d));
+ const sales=rows.reduce((s,r)=>s+Number(r.Sales_Amount||0),0),orders=new Set(rows.map(r=>r.Order_ID)).size,units=rows.reduce((s,r)=>s+Number(r.Quantity||0),0);
+ document.getElementById("sales").textContent=money(sales);document.getElementById("orders").textContent=orders;
+ document.getElementById("units").textContent=units;document.getElementById("aov").textContent=money(orders?sales/orders:0);
+ let a=group(rows,"Product","Sales_Amount");draw("productChart","bar",a.map(x=>x[0]),a.map(x=>x[1]));
+ a=group(rows,"City","Sales_Amount");draw("cityChart","bar",a.map(x=>x[0]),a.map(x=>x[1]));
+ a=group(rows,"Order_Date","Sales_Amount");draw("trendChart","line",a.map(x=>x[0]),a.map(x=>x[1]));
+ a=group(rows,"Product","Quantity");draw("unitsChart","bar",a.map(x=>x[0]),a.map(x=>x[1]));
+}
+["city","product","date"].forEach(id=>document.getElementById(id).addEventListener("change",update));update();
+</script></body></html>
